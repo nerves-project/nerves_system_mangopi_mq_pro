@@ -1,0 +1,40 @@
+From: Copilot <223556219+Copilot@users.noreply.github.com>
+Subject: [PATCH] mangopi: reserve memory for ramoops
+
+Linux uses U-Boot's device tree on this system. Reserve 1 MiB within the
+first 256 MiB of DRAM, away from the boot image load addresses and U-Boot's
+relocation area on 512 MiB and 1 GiB boards, so the ramoops backend can
+register the pstore console and pmsg interfaces.
+
+Allocate 128 KiB each for console and userspace messages, leaving the
+remaining 768 KiB for six 128 KiB kernel crash records.
+
+---
+ arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts b/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
+--- a/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
++++ b/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
+@@ -69,6 +69,21 @@
+ 		vin-supply = <&reg_vcc>;
+ 	};
+ 
++	reserved-memory {
++		#address-cells = <1>;
++		#size-cells = <1>;
++		ranges;
++
++		ramoops@4ff00000 {
++			compatible = "ramoops";
++			reg = <0x4ff00000 0x100000>;
++			no-map;
++			record-size = <0x20000>;
++			console-size = <0x20000>;
++			pmsg-size = <0x20000>;
++		};
++	};
++
+ 	wifi_pwrseq: wifi-pwrseq {
+ 		compatible = "mmc-pwrseq-simple";
+ 		reset-gpios = <&pio 6 17 GPIO_ACTIVE_LOW>; /* PG17 */
