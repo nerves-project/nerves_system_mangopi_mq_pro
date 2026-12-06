@@ -1,0 +1,41 @@
+From: Copilot <223556219+Copilot@users.noreply.github.com>
+Subject: [PATCH] mangopi: use GPIO for status LED
+
+Mainline Linux does not support the vendor D1 PWM controller binding.
+Use PD18 as a GPIO for the blue status LED, as in the mainline board
+device tree. Remove the PWM enablement so the controller remains disabled
+and does not claim the LED pin.
+
+---
+ arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts | 11 ++---------
+ 1 file changed, 2 insertions(+), 9 deletions(-)
+
+diff --git a/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts b/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
+--- a/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
++++ b/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
+@@ -37,10 +37,9 @@
+ 	leds {
+-		compatible = "pwm-leds";
++		compatible = "gpio-leds";
+ 
+ 		led {
+ 			color = <LED_COLOR_ID_BLUE>;
+ 			function = LED_FUNCTION_STATUS;
+-			max-brightness = <255>;
+-			pwms = <&pwm 2 50000 0>;
++			gpios = <&pio 3 18 GPIO_ACTIVE_HIGH>; /* PD18 */
+ 		};
+ 	};
+@@ -187,12 +186,6 @@
+ 	status = "okay";
+ };
+ 
+-&pwm {
+-	pinctrl-0 = <&pwm2_pd18_pin>;
+-	pinctrl-names = "default";
+-	status = "okay";
+-};
+-
+ &ledc {
+         pinctrl-0 = <&ledc_pc0_pin>;
+         pinctrl-names = "default";
