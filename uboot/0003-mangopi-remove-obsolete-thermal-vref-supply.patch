@@ -1,0 +1,28 @@
+From: Copilot <223556219+Copilot@users.noreply.github.com>
+Subject: [PATCH] mangopi: remove obsolete thermal vref supply
+
+The vendor device tree connects the thermal sensor's vref supply to the
+codec's analog LDO. Mainline Linux supports neither this regulator nor
+the thermal vref-supply property, but fw_devlink still waits for the
+missing supplier before allowing the thermal driver to probe.
+
+Remove the obsolete dependency from the device tree passed to Linux.
+
+---
+ arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts b/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
+--- a/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
++++ b/arch/riscv/dts/sun20i-d1-mangopi-mq-pro.dts
+@@ -153,6 +153,10 @@
+ 	vcc-pe-supply = <&reg_avdd2v8>;
+ };
+ 
++&ths {
++	/delete-property/ vref-supply;
++};
++
+ &uart0 {
+ 	pinctrl-0 = <&uart0_pb8_pins>;
+ 	pinctrl-names = "default";
